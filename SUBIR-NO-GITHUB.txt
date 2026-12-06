@@ -1,0 +1,70 @@
+COMO SUBIR O SERVIDOR NO GITHUB  (leva 2 minutos)
+=================================================
+
+1. Baixe o arquivo .zip e DESCOMPACTE no computador.
+2. No GitHub, crie um repositorio novo (pode ser privado).
+3. Abra a pasta descompactada, selecione TODOS os arquivos de dentro
+   (Ctrl+A) e arraste para a pagina de upload do GitHub.
+
+   >>> NAO arraste a pasta em si. Arraste o que esta DENTRO dela.
+
+O repositorio precisa mostrar, logo na primeira tela, estes arquivos
+soltos, sem nenhuma pasta em volta:
+
+   Dockerfile      index.js       package.json
+   render.yaml     README.md      .env.example
+
+
+POR QUE ISSO E TANTO IMPORTANTE
+-------------------------------
+O Render abre a RAIZ do repositorio e procura o Dockerfile ali. Se os
+arquivos estiverem dentro de uma pasta, ele nao acha e o build falha com:
+
+   error: failed to solve: failed to read dockerfile:
+   open Dockerfile: no such file or directory
+   error: exit status 1
+
+
+JA SUBIU COM A PASTA? DA PARA CONSERTAR SEM SUBIR DE NOVO
+--------------------------------------------------------
+   Render -> seu servico -> Settings -> Root Directory
+   escreva o nome da pasta (exemplo: servidor-whatsapp) -> Save
+   -> Manual Deploy -> Deploy latest commit
+
+Pronto, ele passa a procurar o Dockerfile dentro dessa pasta.
+
+
+OUTROS DOIS MOTIVOS PARA O MESMO ERRO
+-------------------------------------
+- Ter enviado o .zip para o GitHub: o GitHub NAO descompacta arquivo.
+  Ele precisa dos arquivos de dentro, um por um.
+- O arquivo "Dockerfile" ter sido criado vazio (0 bytes). Ele precisa
+  ter conteudo, e o nome precisa ser exatamente "Dockerfile", sem
+  extensao (.txt, .dockerfile e etc. nao servem).
+
+
+OUTRO ERRO PARECIDO (NAO E O MESMO)
+----------------------------------
+Se o deploy chega a ficar "Live" e cai em seguida, com:
+
+   Error: Cannot find module '/app/index.js'
+   Exited with status 1
+
+significa que o Dockerfile chegou, mas o index.js NAO. Confira na
+primeira tela do repositorio se existe um arquivo chamado index.js.
+
+A partir do pacote 6.13.1 o proprio Dockerfile resolve isso: se o
+index.js estiver dentro de uma subpasta, ele copia no build. Mas o
+arquivo precisa existir no repositorio — o .zip NAO e descompactado
+pelo GitHub.
+
+
+DEPOIS DE SUBIR
+---------------
+render.com -> New -> Blueprint -> escolha o repositorio. O render.yaml
+do pacote cria tudo sozinho (imagem Docker, disco em /var/data, plano
+Starter e checagem de saude). Espere ficar "Live" e abra:
+
+   https://SEU-ENDERECO/api/diagnostico
+
+O ideal e ver ok:true, pasta_persistente:true e permissoes_banco:completa.
